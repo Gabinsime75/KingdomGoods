@@ -1,0 +1,50 @@
+# Verify that the private CodeBuild runner can reach the dev EKS API.
+name: Dev EKS private connectivity
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify-private-api:
+    if: >-
+      github.repository == 'Gabinsime75/KingdomGoods' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'Gabinsime75'
+    runs-on:
+      - codebuild-kingdomgoods-dev-ci-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 5
+
+    steps:
+      - name: Verify TLS and API reachability
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cluster_details=$(aws eks describe-cluster \
+            --region us-west-2 \
+            --name kingdomgoods-dev-eks \
+            --query 'cluster.[endpoint,certificateAuthority.data]' \
+            --output text)
+          read -r endpoint certificate_data <<< "$cluster_details"
+
+          ca_file=$(mktemp)
+          trap 'rm -f "$ca_file"' EXIT
+          printf '%s' "$certificate_data" | base64 --decode > "$ca_file"
+
+          status=$(curl --silent --show-error \
+            --cacert "$ca_file" \
+            --connect-timeout 10 --max-time 20 \
+            --output /dev/null --write-out '%{http_code}' \
+            "$endpoint/api")
+
+          case "$status" in
+            401|403)
+              printf 'Private EKS API reached over verified TLS (HTTP %s).\n' "$status"
+              ;;
+            *)
+              printf 'Unexpected response from the EKS API: HTTP %s.\n' "$status" >&2
+              exit 1
+              ;;
+          esac
