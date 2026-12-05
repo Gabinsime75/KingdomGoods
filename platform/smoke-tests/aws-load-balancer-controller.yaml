@@ -1,0 +1,63 @@
+# Verify internal ALB provisioning and pod target registration in dev.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kg-lbc-smoke
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smoke-web
+  namespace: kg-lbc-smoke
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smoke-web
+  template:
+    metadata:
+      labels:
+        app: smoke-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.28-alpine
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smoke-web
+  namespace: kg-lbc-smoke
+spec:
+  selector:
+    app: smoke-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: smoke-web
+  namespace: kg-lbc-smoke
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: kg-dev-lbc-smoke
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/inbound-cidrs: 10.40.0.0/16
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smoke-web
+                port:
+                  name: http

@@ -1,0 +1,9 @@
+# Configure the AWS Load Balancer Controller for KingdomGoods dev EKS.
+clusterName: kingdomgoods-dev-eks
+region: us-west-2
+vpcId: vpc-02bec40b2fdfdaebf
+replicaCount: 2
+
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
