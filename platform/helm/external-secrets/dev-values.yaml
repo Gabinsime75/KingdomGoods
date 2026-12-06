@@ -1,0 +1,6 @@
+# Match the service account to the dev EKS Pod Identity association.
+installCRDs: true
+
+serviceAccount:
+  create: true
+  name: external-secrets
