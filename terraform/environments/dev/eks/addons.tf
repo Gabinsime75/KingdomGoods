@@ -5,6 +5,7 @@ data "aws_eks_addon_version" "managed" {
     "vpc-cni",
     "coredns",
     "kube-proxy",
+    "metrics-server",
   ])
 
   addon_name         = each.key
@@ -37,7 +38,7 @@ resource "aws_eks_addon" "vpc_cni" {
 
 # Install DNS and service networking once the system node group is up.
 resource "aws_eks_addon" "post_compute" {
-  for_each = toset(["coredns", "kube-proxy"])
+  for_each = toset(["coredns", "kube-proxy", "metrics-server"])
 
   cluster_name  = aws_eks_cluster.dev.name
   addon_name    = each.key
