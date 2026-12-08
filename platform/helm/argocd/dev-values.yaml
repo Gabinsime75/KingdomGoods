@@ -1,0 +1,6 @@
+# Keep the KingdomGoods dev Argo CD server internal to EKS.
+server:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false

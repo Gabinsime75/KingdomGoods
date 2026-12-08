@@ -1,0 +1,35 @@
+# Define the dev application namespace and its Argo CD deployment permissions.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kingdomgoods-dev
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: kingdomgoods-dev
+  namespace: argocd
+spec:
+  description: KingdomGoods applications in dev EKS
+  sourceRepos:
+    - https://github.com/Gabinsime75/KingdomGoods.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: kingdomgoods-dev
+  clusterResourceBlacklist:
+    - group: '*'
+      kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+spec:
+  sourceRepos: []
+  sourceNamespaces: []
+  destinations: []
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: '*'
+      kind: '*'
