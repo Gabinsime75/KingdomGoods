@@ -1,0 +1,23 @@
+# Run the Git-to-cluster check through the scoped KingdomGoods dev project.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kingdomgoods-gitops-smoke
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: kingdomgoods-dev
+  source:
+    repoURL: https://github.com/Gabinsime75/KingdomGoods.git
+    targetRevision: main
+    path: platform/smoke-tests/argocd/payload
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kingdomgoods-dev
+  syncPolicy:
+    automated:
+      enabled: true
+    syncOptions:
+      - FailOnSharedResource=true
+      - PruneLast=true

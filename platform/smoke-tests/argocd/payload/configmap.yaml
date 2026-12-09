@@ -1,0 +1,7 @@
+# Verify that Argo CD can sync a resource from Git into dev EKS.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kingdomgoods-gitops-smoke
+data:
+  check: git-to-cluster
