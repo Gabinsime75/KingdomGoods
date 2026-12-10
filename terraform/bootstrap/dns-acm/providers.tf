@@ -28,3 +28,11 @@ provider "aws" {
   profile             = "kingdomgoods-dev"
   allowed_account_ids = ["941377138351"]
 }
+
+# Use the dev account in N. Virginia for the CloudFront viewer certificate.
+provider "aws" {
+  alias               = "dev_use1"
+  region              = "us-east-1"
+  profile             = "kingdomgoods-dev"
+  allowed_account_ids = ["941377138351"]
+}
