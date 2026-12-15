@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"log"
+	"math"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/shopverse/backend/internal/database"
@@ -39,22 +40,37 @@ func CreateOrder(c *fiber.Ctx) error {
 		})
 	}
 
-	var totalAmount float64
-	var orderItems []models.OrderItem
+	const maxAmountCents int64 = 9_999_999_999_999 // DECIMAL(13,2) limit.
+	var totalCents int64
+	orderItems := make([]models.OrderItem, 0, len(cartItems))
 
 	for _, item := range cartItems {
-		itemTotal := item.Product.Price * float64(item.Quantity)
-		totalAmount += itemTotal
+		roundedCents := math.Round(item.Product.Price * 100)
+		if !(roundedCents > 0 && roundedCents <= float64(maxAmountCents)) || item.Quantity <= 0 {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Cart contains an invalid price or quantity",
+			})
+		}
+
+		priceCents := int64(roundedCents)
+		quantity := int64(item.Quantity)
+		if quantity > (maxAmountCents-totalCents)/priceCents {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"error": "Order total exceeds the supported amount",
+			})
+		}
+
+		totalCents += priceCents * quantity
 		orderItems = append(orderItems, models.OrderItem{
 			ProductID: item.ProductID,
 			Quantity:  item.Quantity,
-			Price:     item.Product.Price,
+			Price:     float64(priceCents) / 100,
 		})
 	}
 
 	order := models.Order{
 		UserID:      userID,
-		TotalAmount: totalAmount,
+		TotalAmount: float64(totalCents) / 100,
 		Status:      "confirmed",
 		Items:       orderItems,
 	}

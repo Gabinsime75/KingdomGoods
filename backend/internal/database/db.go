@@ -1,3 +1,4 @@
+// Package database connects the backend to MySQL and provides explicit demo seeding.
 package database
 
 import (
@@ -24,6 +25,10 @@ func Connect() {
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 		dbUser, dbPassword, dbHost, dbPort, dbName)
 
+	if os.Getenv("DB_TLS") == "true" {
+		dsn += "&tls=true"
+	}
+
 	var err error
 	for i := 1; i <= 10; i++ {
 		DB, err = gorm.Open(mysql.Open(dsn), &gorm.Config{
@@ -39,26 +44,24 @@ func Connect() {
 		log.Fatalf("Failed to connect to database after 10 attempts: %v", err)
 	}
 
-	log.Println("Database connected successfully")
-
-	err = DB.AutoMigrate(
-		&models.User{},
-		&models.Product{},
-		&models.CartItem{},
-		&models.Order{},
-		&models.OrderItem{},
-	)
+	pool, err := DB.DB()
 	if err != nil {
-		log.Fatalf("Failed to migrate database: %v", err)
+		log.Fatalf("Failed to get the database connection pool: %v", err)
 	}
+	pool.SetMaxOpenConns(10)
+	pool.SetMaxIdleConns(2)
+	pool.SetConnMaxIdleTime(time.Minute)
+	pool.SetConnMaxLifetime(5 * time.Minute)
 
-	log.Println("Database migrated successfully")
-	seedProducts()
+	log.Println("Database connected successfully")
 }
 
-func seedProducts() {
+// SeedProducts inserts the demo catalog when the products table is empty.
+func SeedProducts() {
 	var count int64
-	DB.Model(&models.Product{}).Count(&count)
+	if err := DB.Model(&models.Product{}).Count(&count).Error; err != nil {
+		log.Fatalf("Failed to check demo products: %v", err)
+	}
 	if count > 0 {
 		return
 	}
@@ -217,7 +220,9 @@ func seedProducts() {
 		},
 	}
 
-	DB.Create(&products)
+	if err := DB.Create(&products).Error; err != nil {
+		log.Fatalf("Failed to seed demo products: %v", err)
+	}
 	log.Println("Database seeded with sample products")
 }
 

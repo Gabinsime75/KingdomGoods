@@ -1,0 +1,33 @@
+# Sync the dev MySQL migration credential through External Secrets.
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: kingdomgoods-dev-secrets-manager
+  namespace: kingdomgoods-dev
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: us-west-2
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mysql-migration
+  namespace: kingdomgoods-dev
+spec:
+  secretStoreRef:
+    name: kingdomgoods-dev-secrets-manager
+    kind: SecretStore
+  target:
+    name: mysql-migration
+    creationPolicy: Owner
+  data:
+    - secretKey: username
+      remoteRef:
+        key: kingdomgoods/dev/mysql-migration
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: kingdomgoods/dev/mysql-migration
+        property: password

@@ -1,0 +1,21 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mysql-runtime
+  namespace: kingdomgoods-dev
+spec:
+  secretStoreRef:
+    name: kingdomgoods-dev-secrets-manager
+    kind: SecretStore
+  target:
+    name: mysql-runtime
+    creationPolicy: Owner
+  data:
+    - secretKey: username
+      remoteRef:
+        key: kingdomgoods/dev/mysql-runtime
+        property: username
+    - secretKey: password
+      remoteRef:
+        key: kingdomgoods/dev/mysql-runtime
+        property: password
