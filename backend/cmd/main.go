@@ -1,8 +1,11 @@
+// KingdomGoods serves the backend API and supports explicit demo seeding.
 package main
 
 import (
+	"context"
 	"log"
 	"os"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -15,6 +18,11 @@ import (
 
 func main() {
 	database.Connect()
+
+	if len(os.Args) == 2 && os.Args[1] == "--seed-demo" {
+		database.SeedProducts()
+		return
+	}
 
 	app := fiber.New(fiber.Config{
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
@@ -45,6 +53,18 @@ func main() {
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "healthy"})
+	})
+
+	app.Get("/ready", func(c *fiber.Ctx) error {
+		ctx, cancel := context.WithTimeout(c.UserContext(), 2*time.Second)
+		defer cancel()
+
+		pool, err := database.DB.DB()
+		if err != nil || pool.PingContext(ctx) != nil {
+			return c.Status(fiber.StatusServiceUnavailable).
+				JSON(fiber.Map{"status": "not ready"})
+		}
+		return c.JSON(fiber.Map{"status": "ready"})
 	})
 
 	api := app.Group("/api")

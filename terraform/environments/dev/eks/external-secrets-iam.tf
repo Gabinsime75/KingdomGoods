@@ -36,7 +36,11 @@ resource "aws_iam_role_policy" "external_secrets" {
         "secretsmanager:DescribeSecret",
         "secretsmanager:GetSecretValue",
       ]
-      Resource = "arn:aws:secretsmanager:us-west-2:941377138351:secret:kingdomgoods/dev/external-secrets-smoke-??????"
+      Resource = [
+        "arn:aws:secretsmanager:us-west-2:941377138351:secret:kingdomgoods/dev/external-secrets-smoke-??????",
+        "arn:aws:secretsmanager:us-west-2:941377138351:secret:kingdomgoods/dev/mysql-runtime-??????",
+        "arn:aws:secretsmanager:us-west-2:941377138351:secret:kingdomgoods/dev/mysql-migration-??????",
+      ]
     }]
   })
 }
