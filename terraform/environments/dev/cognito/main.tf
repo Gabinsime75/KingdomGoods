@@ -53,6 +53,12 @@ resource "aws_cognito_managed_login_branding" "storefront" {
   use_cognito_provided_values = true
 }
 
+resource "aws_cognito_user_group" "storefront_admins" {
+  name         = "storefront-admins"
+  user_pool_id = aws_cognito_user_pool.dev.id
+  description  = "Can manage the KingdomGoods storefront catalog."
+}
+
 output "user_pool_id" {
   value = aws_cognito_user_pool.dev.id
 }

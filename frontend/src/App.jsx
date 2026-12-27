@@ -1,5 +1,6 @@
-import { useState, useEffect, createContext, useCallback } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from 'react-oidc-context'
 import axios from 'axios'
 import Navbar from './components/Navbar'
 import CartSidebar from './components/CartSidebar'
@@ -11,78 +12,77 @@ import OrdersPage from './pages/OrdersPage'
 import WishlistPage from './pages/WishlistPage'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
+const COGNITO_MANAGED_LOGIN_URL =
+  import.meta.env.VITE_COGNITO_MANAGED_LOGIN_URL ||
+  'https://kingdomgoods-dev-941377138351.auth.us-west-2.amazoncognito.com'
 
 export const AppContext = createContext()
 
-const api = axios.create({ baseURL: API_URL })
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
-
 function App() {
-  const [user, setUser] = useState(null)
+  const auth = useAuth()
+  const session = auth.isAuthenticated ? auth.user : null
+  const token = session?.access_token
+  const user = session
+    ? {
+        id: session.profile.sub,
+        email: session.profile.email,
+        name: session.profile.name || session.profile.email,
+      }
+    : null
+
+  const api = useMemo(() => axios.create({
+    baseURL: API_URL,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  }), [token])
+
   const [cart, setCart] = useState([])
   const [wishlist, setWishlist] = useState(() => {
     const saved = localStorage.getItem('wishlist')
     return saved ? JSON.parse(saved) : []
   })
   const [cartOpen, setCartOpen] = useState(false)
-  const [loading, setLoading] = useState(true)
 
-  const fetchCart = useCallback(async () => {
+  const fetchCart = useCallback(async (signal) => {
+    if (!token) return
+
     try {
-      const res = await api.get('/api/cart')
-      setCart(res.data || [])
+      const res = await api.get('/api/cart', { signal })
+      if (!signal?.aborted) setCart(res.data || [])
     } catch {
-      setCart([])
+      if (!signal?.aborted) setCart([])
     }
-  }, [])
+  }, [api, token])
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-    const savedUser = localStorage.getItem('user')
-    if (token && savedUser) {
-      setUser(JSON.parse(savedUser))
-      fetchCart()
-    }
-    setLoading(false)
-  }, [fetchCart])
+    setCart([])
+    if (!token) return
+
+    const controller = new AbortController()
+    void fetchCart(controller.signal)
+    return () => controller.abort()
+  }, [token, fetchCart])
 
   useEffect(() => {
     localStorage.setItem('wishlist', JSON.stringify(wishlist))
   }, [wishlist])
 
-  const login = async (email, password) => {
-    const res = await api.post('/api/auth/login', { email, password })
-    localStorage.setItem('token', res.data.token)
-    localStorage.setItem('user', JSON.stringify(res.data.user))
-    setUser(res.data.user)
-    await fetchCart()
-    return res.data
-  }
+  const login = () => auth.signinRedirect()
+  const register = login
 
-  const register = async (name, email, password) => {
-    const res = await api.post('/api/auth/register', { name, email, password })
-    localStorage.setItem('token', res.data.token)
-    localStorage.setItem('user', JSON.stringify(res.data.user))
-    setUser(res.data.user)
-    return res.data
-  }
+  const logout = async () => {
+    const url = new URL('/logout', COGNITO_MANAGED_LOGIN_URL)
+    url.searchParams.set('client_id', auth.settings.client_id)
+    url.searchParams.set('logout_uri', `${window.location.origin}/`)
 
-  const logout = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    setUser(null)
+    await auth.removeUser()
     setCart([])
+    setCartOpen(false)
+    window.location.assign(url.toString())
   }
 
   const addToCart = async (productId, quantity = 1) => {
     if (!user) return
+
     const res = await api.post('/api/cart', { product_id: productId, quantity })
     await fetchCart()
     setCartOpen(true)
@@ -116,10 +116,10 @@ function App() {
   const cartTotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
 
-  if (loading) {
+  if (auth.isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600" />
       </div>
     )
   }
@@ -134,11 +134,13 @@ function App() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <CartSidebar open={cartOpen} onClose={() => setCartOpen(false)} />
+
         <main>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/auth" element={user ? <Navigate to="/" /> : <AuthPage />} />
+            <Route path="/auth/callback" element={<AuthPage />} />
             <Route path="/cart" element={user ? <CartPage /> : <Navigate to="/auth" />} />
             <Route path="/orders" element={user ? <OrdersPage /> : <Navigate to="/auth" />} />
             <Route path="/wishlist" element={<WishlistPage />} />

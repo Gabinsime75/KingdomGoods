@@ -34,7 +34,7 @@ export default function Navbar() {
               <Store size={18} className="text-white" />
             </div>
             <span className="font-display text-xl font-bold gradient-text">
-              ShopVerse
+              KingdomGoods
             </span>
           </Link>
 
