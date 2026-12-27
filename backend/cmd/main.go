@@ -69,14 +69,10 @@ func main() {
 
 	api := app.Group("/api")
 
-	auth := api.Group("/auth")
-	auth.Post("/register", handlers.Register)
-	auth.Post("/login", handlers.Login)
-
 	products := api.Group("/products")
 	products.Get("/", handlers.GetProducts)
 	products.Get("/:id", handlers.GetProduct)
-	products.Post("/", middleware.Protected(), handlers.CreateProduct)
+	products.Post("/", middleware.Protected(), middleware.RequireStorefrontAdmin, handlers.CreateProduct)
 
 	cart := api.Group("/cart", middleware.Protected())
 	cart.Get("/", handlers.GetCart)
