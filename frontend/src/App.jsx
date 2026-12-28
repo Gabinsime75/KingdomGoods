@@ -7,6 +7,7 @@ import CartSidebar from './components/CartSidebar'
 import AuthPage from './pages/AuthPage'
 import HomePage from './pages/HomePage'
 import ProductsPage from './pages/ProductsPage'
+import ProductDetailsPage from './pages/ProductDetailsPage'
 import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import WishlistPage from './pages/WishlistPage'
@@ -139,6 +140,7 @@ function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/products" element={<ProductsPage />} />
+            <Route path="/products/:productId" element={<ProductDetailsPage />} />
             <Route path="/auth" element={user ? <Navigate to="/" /> : <AuthPage />} />
             <Route path="/auth/callback" element={<AuthPage />} />
             <Route path="/cart" element={user ? <CartPage /> : <Navigate to="/auth" />} />

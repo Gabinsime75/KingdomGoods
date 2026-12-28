@@ -67,156 +67,138 @@ func SeedProducts() {
 	}
 
 	products := []models.Product{
-		// Electronics
+		// Puritan Book Collection
 		{
-			Name: "Wireless Noise-Cancelling Headphones", Category: "Electronics",
-			Price: 79.99, OriginalPrice: 129.99, Rating: 4.8, ReviewCount: 2847,
-			Badge: "Best Seller", Emoji: "🎧", Color: "from-violet-500 to-purple-600",
+			Name: "The Mortification of Sin — John Owen", Category: "Puritan Book Collection",
+			Price: 10.00, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "Smart Fitness Watch", Category: "Electronics",
-			Price: 149.99, OriginalPrice: 199.99, Rating: 4.7, ReviewCount: 3891,
-			Badge: "Top Rated", Emoji: "⌚", Color: "from-emerald-500 to-teal-600",
+			Name: "The Pilgrim’s Progress — John Bunyan", Category: "Puritan Book Collection",
+			Price: 9.99, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "Portable Bluetooth Speaker", Category: "Electronics",
-			Price: 44.99, OriginalPrice: 69.99, Rating: 4.3, ReviewCount: 2156,
-			Badge: "Sale", Emoji: "🔊", Color: "from-indigo-500 to-blue-600",
+			Name: "The Religious Affections — Jonathan Edwards", Category: "Puritan Book Collection",
+			Price: 19.00, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "Wireless Charging Pad", Category: "Electronics",
-			Price: 29.99, OriginalPrice: 44.99, Rating: 4.4, ReviewCount: 1834,
-			Badge: "Popular", Emoji: "🔋", Color: "from-cyan-500 to-blue-500",
+			Name: "A Body of Divinity — Thomas Watson", Category: "Puritan Book Collection",
+			Price: 18.00, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "4K Action Camera", Category: "Electronics",
-			Price: 199.99, OriginalPrice: 279.99, Rating: 4.6, ReviewCount: 1245,
-			Badge: "New", Emoji: "📷", Color: "from-gray-700 to-gray-900",
+			Name: "Precious Remedies Against Satan’s Devices — Thomas Brooks", Category: "Puritan Book Collection",
+			Price: 11.00, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "Mechanical Gaming Keyboard", Category: "Electronics",
-			Price: 89.99, OriginalPrice: 119.99, Rating: 4.7, ReviewCount: 3456,
-			Badge: "Gamer Pick", Emoji: "⌨️", Color: "from-red-500 to-rose-600",
+			Name: "Power Through Prayer — E. M. Bounds", Category: "Puritan Book Collection",
+			Price: 8.99, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "USB-C Hub 7-in-1", Category: "Electronics",
-			Price: 34.99, OriginalPrice: 49.99, Rating: 4.5, ReviewCount: 2103,
-			Badge: "Essential", Emoji: "🔌", Color: "from-slate-500 to-gray-600",
-		},
-
-		// Clothing
-		{
-			Name: "Premium Cotton T-Shirt", Category: "Clothing",
-			Price: 24.99, OriginalPrice: 39.99, Rating: 4.5, ReviewCount: 1523,
-			Badge: "Popular", Emoji: "👕", Color: "from-blue-500 to-cyan-500",
+			Name: "The Art of Prophesying — William Perkins", Category: "Puritan Book Collection",
+			Price: 10.00, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "Classic Denim Jacket", Category: "Clothing",
-			Price: 69.99, OriginalPrice: 99.99, Rating: 4.6, ReviewCount: 892,
-			Badge: "Trending", Emoji: "🧥", Color: "from-blue-600 to-indigo-700",
+			Name: "The Heart of Christ — Thomas Goodwin", Category: "Puritan Book Collection",
+			Price: 10.00, Color: "from-amber-700 to-yellow-900",
 		},
 		{
-			Name: "Running Sneakers Pro", Category: "Clothing",
-			Price: 89.99, OriginalPrice: 129.99, Rating: 4.8, ReviewCount: 4521,
-			Badge: "Best Seller", Emoji: "👟", Color: "from-orange-500 to-red-500",
+			Name: "The Reformed Pastor — Richard Baxter", Category: "Puritan Book Collection",
+			Price: 12.00, Color: "from-amber-700 to-yellow-900",
+		},
+		// Bibles
+		{
+			Name: "ESV Personal Size Giant Print Bible, Caramel", Category: "Bibles",
+			Price: 54.99, Color: "from-indigo-500 to-blue-600",
 		},
 		{
-			Name: "Cozy Wool Sweater", Category: "Clothing",
-			Price: 54.99, OriginalPrice: 79.99, Rating: 4.4, ReviewCount: 678,
-			Badge: "Winter Pick", Emoji: "🧶", Color: "from-amber-600 to-orange-700",
-		},
-
-		// Accessories
-		{
-			Name: "Minimalist Leather Wallet", Category: "Accessories",
-			Price: 34.99, OriginalPrice: 49.99, Rating: 4.4, ReviewCount: 1205,
-			Badge: "New", Emoji: "👛", Color: "from-rose-500 to-pink-600",
+			Name: "ESV Value Large Print Compact Bible, Rose", Category: "Bibles",
+			Price: 19.99, Color: "from-indigo-500 to-blue-600",
 		},
 		{
-			Name: "Stainless Steel Water Bottle", Category: "Accessories",
-			Price: 19.99, OriginalPrice: 29.99, Rating: 4.5, ReviewCount: 1876,
-			Badge: "Eco-Friendly", Emoji: "💧", Color: "from-sky-500 to-blue-600",
+			Name: "The Jesus Storybook Bible", Category: "Bibles",
+			Price: 24.99, Color: "from-indigo-500 to-blue-600",
+		},
+		// Devotionals
+		{
+			Name: "A Sacrifice of Praise and Thanksgiving", Category: "Devotionals",
+			Price: 19.99, Color: "from-emerald-500 to-teal-600",
 		},
 		{
-			Name: "Polarized Aviator Sunglasses", Category: "Accessories",
-			Price: 39.99, OriginalPrice: 59.99, Rating: 4.6, ReviewCount: 2341,
-			Badge: "UV Protection", Emoji: "🕶️", Color: "from-amber-500 to-yellow-600",
+			Name: "Long Story Short", Category: "Devotionals",
+			Price: 29.99, Color: "from-emerald-500 to-teal-600",
 		},
 		{
-			Name: "Canvas Laptop Backpack", Category: "Accessories",
-			Price: 49.99, OriginalPrice: 74.99, Rating: 4.7, ReviewCount: 1567,
-			Badge: "Top Rated", Emoji: "🎒", Color: "from-green-600 to-emerald-700",
+			Name: "Indescribable", Category: "Devotionals",
+			Price: 18.99, Color: "from-emerald-500 to-teal-600",
+		},
+		// Prayer Journals
+		{
+			Name: "My Morning Prayer & Praise Journal", Category: "Prayer Journals",
+			Price: 9.99, Color: "from-violet-500 to-purple-600",
 		},
 		{
-			Name: "Leather Belt Premium", Category: "Accessories",
-			Price: 29.99, OriginalPrice: 44.99, Rating: 4.3, ReviewCount: 934,
-			Badge: "Classic", Emoji: "👔", Color: "from-yellow-700 to-amber-800",
-		},
-
-		// Food & Drinks
-		{
-			Name: "Organic Coffee Beans 1kg", Category: "Food & Drinks",
-			Price: 18.99, OriginalPrice: 24.99, Rating: 4.6, ReviewCount: 967,
-			Badge: "Organic", Emoji: "☕", Color: "from-amber-500 to-orange-600",
+			Name: "Brown Cross Spiral Flexcover Journal", Category: "Prayer Journals",
+			Price: 5.99, Color: "from-violet-500 to-purple-600",
 		},
 		{
-			Name: "Premium Green Tea Collection", Category: "Food & Drinks",
-			Price: 14.99, OriginalPrice: 22.99, Rating: 4.5, ReviewCount: 723,
-			Badge: "Healthy", Emoji: "🍵", Color: "from-green-500 to-emerald-600",
+			Name: "I Am Wonderfully Made Spiral Journal", Category: "Prayer Journals",
+			Price: 6.99, Color: "from-violet-500 to-purple-600",
+		},
+		// Apparel
+		{
+			Name: "Yesterday Today and Forever Christian T-Shirt", Category: "Apparel",
+			Price: 18.99, Color: "from-blue-500 to-cyan-500",
 		},
 		{
-			Name: "Dark Chocolate Gift Box", Category: "Food & Drinks",
-			Price: 24.99, OriginalPrice: 34.99, Rating: 4.8, ReviewCount: 1456,
-			Badge: "Gift Pick", Emoji: "🍫", Color: "from-amber-700 to-yellow-900",
+			Name: "Cross & Light Short-Sleeve Button-Down Shirt", Category: "Apparel",
+			Price: 19.89, Color: "from-blue-500 to-cyan-500",
 		},
 		{
-			Name: "Mixed Nuts Gourmet Pack", Category: "Food & Drinks",
-			Price: 12.99, OriginalPrice: 18.99, Rating: 4.4, ReviewCount: 845,
-			Badge: "Snack Pack", Emoji: "🥜", Color: "from-yellow-500 to-amber-600",
+			Name: "God Is Good Embroidered Baseball Cap", Category: "Apparel",
+			Price: 7.49, Color: "from-blue-500 to-cyan-500",
 		},
-
-		// Sports
+		// Jewelry
 		{
-			Name: "Yoga Mat Premium Non-Slip", Category: "Sports",
-			Price: 29.99, OriginalPrice: 45.99, Rating: 4.9, ReviewCount: 4210,
-			Badge: "Top Rated", Emoji: "🧘", Color: "from-green-500 to-emerald-600",
+			Name: "Cross Link Necklace", Category: "Jewelry",
+			Price: 14.99, Color: "from-rose-500 to-pink-600",
 		},
 		{
-			Name: "Resistance Bands Set", Category: "Sports",
-			Price: 19.99, OriginalPrice: 34.99, Rating: 4.6, ReviewCount: 3124,
-			Badge: "Home Gym", Emoji: "💪", Color: "from-red-500 to-orange-600",
+			Name: "Genuine Leather Black Cross Bracelet", Category: "Jewelry",
+			Price: 16.99, Color: "from-rose-500 to-pink-600",
 		},
 		{
-			Name: "Insulated Sports Bottle", Category: "Sports",
-			Price: 24.99, OriginalPrice: 39.99, Rating: 4.5, ReviewCount: 1890,
-			Badge: "Active", Emoji: "🏃", Color: "from-teal-500 to-green-600",
+			Name: "18K Gold-Plated Cross Hoop Earrings", Category: "Jewelry",
+			Price: 5.99, Color: "from-rose-500 to-pink-600",
+		},
+		// Gifts
+		{
+			Name: "It Is Well With My Soul Tote Bag", Category: "Gifts",
+			Price: 2.99, Color: "from-purple-500 to-indigo-600",
 		},
 		{
-			Name: "Jump Rope Speed Pro", Category: "Sports",
-			Price: 15.99, OriginalPrice: 24.99, Rating: 4.3, ReviewCount: 1234,
-			Badge: "Cardio", Emoji: "🏋️", Color: "from-purple-500 to-indigo-600",
-		},
-
-		// Home & Living
-		{
-			Name: "Scented Soy Candle Set", Category: "Home & Living",
-			Price: 22.99, OriginalPrice: 34.99, Rating: 4.7, ReviewCount: 2567,
-			Badge: "Relaxation", Emoji: "🕯️", Color: "from-pink-400 to-rose-500",
+			Name: "All Things Are Possible Keyring", Category: "Gifts",
+			Price: 6.99, Color: "from-purple-500 to-indigo-600",
 		},
 		{
-			Name: "Bamboo Desk Organizer", Category: "Home & Living",
-			Price: 27.99, OriginalPrice: 39.99, Rating: 4.4, ReviewCount: 876,
-			Badge: "Eco-Friendly", Emoji: "🗂️", Color: "from-lime-500 to-green-600",
+			Name: "Amazing Grace Shells Water Bottle", Category: "Gifts",
+			Price: 34.99, Color: "from-purple-500 to-indigo-600",
+		},
+		// Home Décor
+		{
+			Name: "As For Me & My Household Wall Cross", Category: "Home Décor",
+			Price: 4.99, Color: "from-amber-500 to-orange-600",
 		},
 		{
-			Name: "Ceramic Plant Pot Set", Category: "Home & Living",
-			Price: 32.99, OriginalPrice: 49.99, Rating: 4.6, ReviewCount: 1345,
-			Badge: "Decor", Emoji: "🪴", Color: "from-emerald-400 to-teal-500",
+			Name: "Framed Mountain Wall Art with Scripture", Category: "Home Décor",
+			Price: 21.99, Color: "from-amber-500 to-orange-600",
 		},
 		{
-			Name: "Cozy Throw Blanket", Category: "Home & Living",
-			Price: 39.99, OriginalPrice: 59.99, Rating: 4.8, ReviewCount: 2890,
-			Badge: "Comfort", Emoji: "🛋️", Color: "from-violet-400 to-purple-500",
+			Name: "Praying Hands Wall-Mounted Key Holder", Category: "Home Décor",
+			Price: 25.00, Color: "from-amber-500 to-orange-600",
+		},
+		// Writing Supplies
+		{
+			Name: "Bible Marking Pens", Category: "Writing Supplies",
+			Price: 12.99, Color: "from-slate-500 to-gray-600",
 		},
 	}
 

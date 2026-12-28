@@ -25,7 +25,7 @@ func GetCart(c *fiber.Ctx) error {
 func AddToCart(c *fiber.Ctx) error {
 	userID := c.Locals("userID").(uint)
 
-	var req models.AddToCartRequest
+	req := models.AddToCartRequest{Quantity: 1}
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": "Invalid request body",
@@ -37,42 +37,20 @@ func AddToCart(c *fiber.Ctx) error {
 			"error": "Product ID is required",
 		})
 	}
-
-	if req.Quantity <= 0 {
-		req.Quantity = 1
-	}
-
-	var product models.Product
-	if result := database.DB.First(&product, req.ProductID); result.Error != nil {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-			"error": "Product not found",
+	if !validCartQuantity(req.Quantity) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Quantity must be between 1 and 99",
 		})
 	}
 
-	var existingItem models.CartItem
-	result := database.DB.Where("user_id = ? AND product_id = ?", userID, req.ProductID).First(&existingItem)
-	if result.Error == nil {
-		existingItem.Quantity += req.Quantity
-		database.DB.Save(&existingItem)
-		database.DB.Preload("Product").First(&existingItem, existingItem.ID)
-		return c.JSON(existingItem)
+	item, created, err := addInventoryItem(userID, req)
+	if err != nil {
+		return inventoryError(c, err, "Failed to add item to cart")
 	}
-
-	item := models.CartItem{
-		UserID:    userID,
-		ProductID: req.ProductID,
-		Quantity:  req.Quantity,
+	if created {
+		return c.Status(fiber.StatusCreated).JSON(item)
 	}
-
-	if result := database.DB.Create(&item); result.Error != nil {
-		log.Printf("Error adding to cart: %v", result.Error)
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Failed to add item to cart",
-		})
-	}
-
-	database.DB.Preload("Product").First(&item, item.ID)
-	return c.Status(fiber.StatusCreated).JSON(item)
+	return c.JSON(item)
 }
 
 func UpdateCartItem(c *fiber.Ctx) error {
@@ -85,24 +63,16 @@ func UpdateCartItem(c *fiber.Ctx) error {
 			"error": "Invalid request body",
 		})
 	}
-
-	if req.Quantity <= 0 {
+	if !validCartQuantity(req.Quantity) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Quantity must be greater than 0",
+			"error": "Quantity must be between 1 and 99",
 		})
 	}
 
-	var item models.CartItem
-	if result := database.DB.Where("id = ? AND user_id = ?", id, userID).First(&item); result.Error != nil {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-			"error": "Cart item not found",
-		})
+	item, err := updateInventoryItem(userID, id, req.Quantity)
+	if err != nil {
+		return inventoryError(c, err, "Failed to update cart item")
 	}
-
-	item.Quantity = req.Quantity
-	database.DB.Save(&item)
-	database.DB.Preload("Product").First(&item, item.ID)
-
 	return c.JSON(item)
 }
 
