@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kingdomgoods-dev
+  namespace: argocd
+spec:
+  project: kingdomgoods-dev
+  source:
+    repoURL: https://github.com/Gabinsime75/KingdomGoods.git
+    targetRevision: main
+    path: platform/apps/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kingdomgoods-dev
