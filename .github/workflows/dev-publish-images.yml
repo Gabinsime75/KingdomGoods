@@ -1,0 +1,46 @@
+name: Publish dev images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/dev-publish-images.yml'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        service: [frontend, backend]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assume the dev ECR publisher role
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          aws-region: us-west-2
+          role-to-assume: arn:aws:iam::941377138351:role/kingdomgoods-dev-github-ecr-publisher
+
+      - name: Build and publish image
+        shell: bash
+        env:
+          SERVICE: ${{ matrix.service }}
+          ECR_REGISTRY: 941377138351.dkr.ecr.us-west-2.amazonaws.com
+        run: |
+          tag="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="${ECR_REGISTRY}/kingdomgoods/${SERVICE}:${tag}"
+
+          docker build --platform linux/amd64 --tag "$image" "$SERVICE"
+          aws ecr get-login-password --region us-west-2 |
+            docker login --username AWS --password-stdin "$ECR_REGISTRY"
+          docker push "$image"
+
+          printf 'Published `%s`\n' "$image" >> "$GITHUB_STEP_SUMMARY"
