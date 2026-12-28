@@ -13,5 +13,7 @@ type Product struct {
 	Badge         string    `json:"badge" gorm:"size:50"`
 	Emoji         string    `json:"emoji" gorm:"size:10"`
 	Color         string    `json:"color" gorm:"size:50"`
+	ImageURL      string    `json:"image_url,omitempty" gorm:"size:2048;not null;default:''"`
+	StockQuantity uint32    `json:"stock_quantity" gorm:"not null;default:0"`
 	CreatedAt     time.Time `json:"created_at"`
 }

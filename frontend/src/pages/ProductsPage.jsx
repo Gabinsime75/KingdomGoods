@@ -1,36 +1,74 @@
 import { useState, useEffect, useContext } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, Package } from 'lucide-react'
 import { AppContext } from '../App'
 import ProductCard from '../components/ProductCard'
+import { listProducts } from '../api/catalog'
 
-const CATEGORIES = ['All', 'Electronics', 'Clothing', 'Accessories', 'Food & Drinks', 'Sports', 'Home & Living']
+const CATEGORIES = [
+  'All',
+  'Electronics',
+  'Clothing',
+  'Accessories',
+  'Food & Drinks',
+  'Sports',
+  'Home & Living',
+  'Audio',
+  'Wearables',
+  'Tech',
+  'Bibles',
+  'Devotionals',
+  'Prayer Journals',
+  'Puritan Book Collection',
+  'Apparel',
+  'Jewelry',
+  'Gifts',
+  'Home Décor',
+  'Writing Supplies',
+]
 
 export default function ProductsPage() {
   const { api } = useContext(AppContext)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('All')
   const [sortBy, setSortBy] = useState('default')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedCategory = searchParams.get('category')
+  const category = CATEGORIES.includes(selectedCategory) ? selectedCategory : 'All'
+
+  function setCategory(value) {
+    const next = new URLSearchParams(searchParams)
+    if (value === 'All') {
+      next.delete('category')
+    } else {
+      next.set('category', value)
+    }
+    setSearchParams(next)
+  }
 
   useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
     const fetchProducts = async () => {
-      setLoading(true)
       try {
         const params = {}
         if (category !== 'All') params.category = category
         if (search) params.search = search
-        const res = await api.get('/api/products', { params })
-        setProducts(res.data || [])
+        const items = await listProducts(api, params, controller.signal)
+        if (!controller.signal.aborted) setProducts(items)
       } catch {
-        setProducts([])
+        if (!controller.signal.aborted) setProducts([])
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     const debounce = setTimeout(fetchProducts, 300)
-    return () => clearTimeout(debounce)
+    return () => {
+      clearTimeout(debounce)
+      controller.abort()
+    }
   }, [api, search, category])
 
   const sorted = [...products].sort((a, b) => {
@@ -42,15 +80,16 @@ export default function ProductsPage() {
   })
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="kg-products-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center space-x-2 mb-2">
           <Package size={18} className="text-primary-600" />
           <span className="text-primary-600 font-bold text-sm uppercase tracking-wider">Our Collection</span>
         </div>
-        <h1 className="font-display text-3xl lg:text-4xl font-bold text-gray-900">All Products</h1>
-        <p className="text-gray-500 mt-1">Discover our complete collection of premium products</p>
+        <h1 className="font-display text-3xl lg:text-4xl font-bold text-gray-900">
+          {category === 'All' ? 'All Products' : category}
+        </h1>
       </div>
 
       {/* Search & Filters */}
@@ -90,6 +129,7 @@ export default function ProductsPage() {
           {CATEGORIES.map(cat => (
             <button
               key={cat}
+              aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                 category === cat

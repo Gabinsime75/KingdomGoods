@@ -1,3 +1,4 @@
+import '../storefront.css'
 import { useContext, useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { ShoppingCart, Heart, User, LogOut, Menu, X, Package, Store } from 'lucide-react'
@@ -24,7 +25,7 @@ export default function Navbar() {
   const isActive = (path) => location.pathname === path
 
   return (
-    <nav className={`sticky top-0 z-40 transition-all duration-300 ${
+    <nav className={`kg-navbar sticky top-0 z-40 transition-all duration-300 ${
       scrolled ? 'glass shadow-lg shadow-primary-900/5 border-b border-white/50' : 'bg-white/80 backdrop-blur-sm border-b border-gray-100'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
