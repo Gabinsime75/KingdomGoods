@@ -15,7 +15,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: frontend
-          image: 941377138351.dkr.ecr.us-west-2.amazonaws.com/kingdomgoods/frontend@sha256:24c9b782722e95c48cae1306fe3104d5b9f03a8e586619ef4949e15efcb75287
+          image: 941377138351.dkr.ecr.us-west-2.amazonaws.com/kingdomgoods/frontend@sha256:53bad0d0489e969420d56c551a48f38e5733701da6ccd55796acdcbd3dbb6c2e
           ports:
             - name: http
               containerPort: 80
