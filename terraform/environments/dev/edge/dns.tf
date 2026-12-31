@@ -1,7 +1,7 @@
 variable "publish_dev_dns" {
   description = "Publish viewer DNS after the distribution passes HTTPS smoke tests."
   type        = bool
-  default     = false
+  default     = true
 }
 
 data "aws_route53_zone" "public" {
