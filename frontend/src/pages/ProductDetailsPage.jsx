@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Package, ShoppingBag } from 'lucide-react'
 import { AppContext } from '../App'
 import { getProduct } from '../api/catalog'
+import { productImageUrl } from '../api/productImageUrl'
 import './product-detail.css'
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -61,7 +62,7 @@ function ProductDetail({ id }) {
     <article className="kg-detail-grid">
       <div className="kg-detail-image">
         {product.image_url && !brokenImage ? (
-          <img src={product.image_url} alt={product.name} onError={() => setBrokenImage(true)} />
+          <img src={productImageUrl(product.image_url)} alt={product.name} onError={() => setBrokenImage(true)} />
         ) : (
           <Package size={52} strokeWidth={1.2} aria-hidden="true" />
         )}

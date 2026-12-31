@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, BookOpen, Gift, PenLine, Shirt } from 'lucide-re
 import { AppContext } from '../App'
 import ProductCard from '../components/ProductCard'
 import { listProducts } from '../api/catalog'
+import { productImageUrl } from '../api/productImageUrl'
 import '../storefront.css'
 
 const bibles = 'Bibles'
@@ -92,7 +93,7 @@ export default function HomePage() {
           <Link className="kg-hero-cover" to={collectionPath(bibles)}>
             {bible ? (
               <figure>
-                <img src={bible.image_url} alt="" />
+                <img src={productImageUrl(bible.image_url)} alt="" />
                 <figcaption>
                   <span>{bible.name}</span>
                   <ArrowRight size={17} aria-hidden="true" />

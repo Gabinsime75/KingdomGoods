@@ -21,7 +21,9 @@ jobs:
         service: [frontend, backend]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Assume the dev ECR publisher role
         uses: aws-actions/configure-aws-credentials@v6.3.0
@@ -34,11 +36,16 @@ jobs:
         env:
           SERVICE: ${{ matrix.service }}
           ECR_REGISTRY: 941377138351.dkr.ecr.us-west-2.amazonaws.com
+          VITE_ASSET_BASE_URL: https://d298byg1qc6wys.cloudfront.net
         run: |
           tag="${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           image="${ECR_REGISTRY}/kingdomgoods/${SERVICE}:${tag}"
 
-          docker build --platform linux/amd64 --tag "$image" "$SERVICE"
+          build_args=()
+          if [[ "$SERVICE" == frontend ]]; then
+            build_args+=(--build-arg VITE_ASSET_BASE_URL)
+          fi
+          docker build --platform linux/amd64 --tag "$image" "${build_args[@]}" "$SERVICE"
           aws ecr get-login-password --region us-west-2 |
             docker login --username AWS --password-stdin "$ECR_REGISTRY"
           docker push "$image"

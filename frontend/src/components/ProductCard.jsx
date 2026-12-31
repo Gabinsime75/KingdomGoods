@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, Package, ShoppingBag, Star } from 'lucide-react'
 import { AppContext } from '../App'
+import { productImageUrl } from '../api/productImageUrl'
 import '../storefront.css'
 import '../pages/product-detail.css'
 
@@ -10,7 +11,8 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 export default function ProductCard({ product }) {
   const { user, addToCart, wishlist, toggleWishlist } = useContext(AppContext)
   const [failedImageUrl, setFailedImageUrl] = useState('')
-  const showPhoto = product.image_url && product.image_url !== failedImageUrl
+  const imageUrl = productImageUrl(product.image_url)
+  const showPhoto = imageUrl && imageUrl !== failedImageUrl
   const soldOut = product.stock_quantity === 0
   const saved = wishlist.some(item => item.id === product.id)
   const originalPrice = product.original_price > product.price
@@ -20,11 +22,11 @@ export default function ProductCard({ product }) {
       <div className="kg-product-media">
         {showPhoto ? (
           <img
-            src={product.image_url}
+            src={imageUrl}
             alt={product.name}
             loading="lazy"
             decoding="async"
-            onError={() => setFailedImageUrl(product.image_url)}
+            onError={() => setFailedImageUrl(imageUrl)}
           />
         ) : (
           <Package size={44} strokeWidth={1.2} aria-hidden="true" />
