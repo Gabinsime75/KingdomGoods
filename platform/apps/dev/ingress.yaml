@@ -6,8 +6,8 @@ metadata:
     alb.ingress.kubernetes.io/load-balancer-name: kingdomgoods-dev-origin
     alb.ingress.kubernetes.io/scheme: internal
     alb.ingress.kubernetes.io/target-type: ip
-    alb.ingress.kubernetes.io/inbound-cidrs: 10.40.0.0/16
-    alb.ingress.kubernetes.io/security-group-prefix-lists: pl-82a045eb
+    alb.ingress.kubernetes.io/security-groups: kingdomgoods-dev-cloudfront-origin
+    alb.ingress.kubernetes.io/manage-backend-security-group-rules: "true"
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
     alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
     alb.ingress.kubernetes.io/healthcheck-path: /health
