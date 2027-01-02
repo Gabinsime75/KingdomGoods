@@ -30,11 +30,11 @@ resource "aws_wafv2_web_acl" "storefront" {
   }
 
   rule {
-    name     = "ObserveViewerRequestRate"
+    name     = "LimitViewerRequestRate"
     priority = 20
 
     action {
-      count {}
+      block {}
     }
 
     statement {
